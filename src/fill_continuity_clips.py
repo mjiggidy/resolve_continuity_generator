@@ -1,7 +1,11 @@
+"""
+Fill continuity clips with scene metadata from a TSV of my own fancy makin'
+"""
+
 import sys, csv
 from resolvecommon.session import resolve
 
-KEYWORD_TEMPLATE = "Continuity"
+KEYWORD_TEMPLATE:str = "Continuity"
 
 if not len(sys.argv) > 1:
 	
