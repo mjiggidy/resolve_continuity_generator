@@ -1,5 +1,9 @@
+"""
+From selected continuity Timelines, output a continuity report
+"""
+
 from __future__ import annotations
-import sys, typing, dataclasses
+import sys, dataclasses
 from resolvecommon.session import resolve
 from resolvecommon.itemtypes import ItemTypes
 from resolvecommon.tracktypes import TrackTypes
@@ -11,9 +15,10 @@ CONTINUTIY_TRACK_NAME = "Continuity"
 
 @dataclasses.dataclass(frozen=True)
 class TimelineContinuityInfo:
+	"""Continuity info for a collection of scenes in a timeline"""
 	
 	reel_name: str
-	scene_continuity_infos: list[ContinuityInfo]
+	scene_continuity_infos: list[SceneContinuityInfo]
 
 	@property
 	def timeline_duration(self) -> timecode.Timecode:
@@ -32,7 +37,8 @@ class TimelineContinuityInfo:
 	
 
 @dataclasses.dataclass(frozen=True)
-class ContinuityInfo:
+class SceneContinuityInfo:
+	"""Continuity info for a particular scene"""
 	
 	scene: str
 	description: str
@@ -45,13 +51,12 @@ class ContinuityInfo:
 		
 		return str(self.scene_duration).lstrip("00:;")
 
-
-
 pm = resolve.GetProjectManager()
 project = pm.GetCurrentProject()
 mp = project.GetMediaPool()
 
-def continuity_for_timeline(timeline:object):
+def continuity_for_timeline(timeline:object) -> TimelineContinuityInfo:
+	"""For a given Timeline object, return its timeline continuity"""
 	
 #	print(timeline.GetName())
 
@@ -77,7 +82,7 @@ def continuity_for_timeline(timeline:object):
 		metadata = continuity_media_pool_item.GetMetadata()
 
 		continuity_infos.append(
-			ContinuityInfo(
+			SceneContinuityInfo(
 				scene = metadata.get("Scene"),
 				location = metadata.get("Location"),
 				description = metadata.get("Description"),
@@ -91,21 +96,6 @@ def continuity_for_timeline(timeline:object):
 		scene_continuity_infos = continuity_infos,
 	)
 
-
-
-
-def get_timelines_for_mediapool_clips(timeline_clips:typing.Iterable[object]) -> typing.Iterator[object]:
-	"""Find a timeline by name"""
-
-	timeline_names = [c.GetName() for c in timeline_clips]
-	
-	# Boy is this dumb
-	
-	for timeline in map(project.GetTimelineByIndex, range(1, project.GetTimelineCount()+1)):
-
-		if timeline.GetName() in timeline_names:
-			yield timeline
-
 selected_clips = mp.GetSelectedClips()
 
 if not selected_clips:
@@ -113,7 +103,7 @@ if not selected_clips:
 	print("No timelines were selected.", file=sys.stderr)
 	sys.exit(1)
 
-selected_timelines = [c for c in selected_clips if ItemTypes.from_media_pool_item(c) is ItemTypes.TIMELINE]
+selected_timelines = [c.GetTimeline() for c in selected_clips if ItemTypes.from_media_pool_item(c) is ItemTypes.TIMELINE]
 
 if not selected_timelines:
 	
@@ -122,7 +112,7 @@ if not selected_timelines:
 
 timeline_continuities = []
 
-for timeline in get_timelines_for_mediapool_clips(selected_timelines):
+for timeline in selected_timelines:
 	
 	timeline_continuities.append(continuity_for_timeline(timeline))
 
