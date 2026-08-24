@@ -1,0 +1,1 @@
+Tools for generating continuity docs from Resolve.  AS USUAL, under heavy development and not really useable by anyone but me lol sorry, movin' fast here.

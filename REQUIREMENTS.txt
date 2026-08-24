@@ -1,0 +1,2 @@
+resolve-common @ git+https://github.com/mjiggidy/resolve_common.git@91dd141651dc307554b3f684160e43e40f9cc1dd
+timecode @ git+https://github.com/mjiggidy/timecode.git@270b873109bd177c0bdb131234d12d98adba5395
